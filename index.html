@@ -952,18 +952,15 @@
           <span class="price-was">정가 9,900원</span>
           <strong class="price-now">4,900<span>원</span></strong>
         </div>
-        <div class="pay-methods" role="radiogroup" aria-label="결제 수단">
-          <button type="button" class="method selected" role="radio" aria-checked="true" data-method="kakao">
-            <span class="m-badge kakao" aria-hidden="true">pay</span>카카오페이로 결제<span class="m-radio" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="method" role="radio" aria-checked="false" data-method="toss">
-            <span class="m-badge toss" aria-hidden="true">T</span>토스페이로 결제<span class="m-radio" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="method" role="radio" aria-checked="false" data-method="card">
-            <span class="m-badge card" aria-hidden="true">card</span>신용·체크카드로 결제<span class="m-radio" aria-hidden="true"></span>
-          </button>
+        <a class="btn-primary btn-pay" id="payLinkBtn" href="https://qr.kakaopay.com/FI52I4SoV99203286" target="_blank" rel="noopener" style="text-decoration:none;">
+          카카오페이로 4,900원 송금하기 ↗
+        </a>
+        <p class="fine" style="margin: 12px 0 8px;">송금 완료 후 안내받으신 해제 코드를 입력하면 전체 풀이가 바로 열립니다.</p>
+        <div class="code-row" id="codeRow">
+          <input class="input" id="codeInput" type="text" inputmode="numeric" maxlength="16" autocomplete="off" spellcheck="false" placeholder="해제 코드 입력" aria-label="해제 코드" />
+          <button type="button" class="btn-ghost btn-code" id="codeBtn">열기</button>
         </div>
-        <button type="button" class="btn-primary btn-pay" id="payBtn">4,900원 결제하고 바로 열기</button>
+        <p class="fine" id="codeMsg" role="status"></p>
       </div>
     </div>
 
@@ -2745,12 +2742,7 @@ const HOUR_SLOTS = [
     if (S.step !== 4) setProgress(2);
     if (!force && S.lastFocus && S.lastFocus.focus) { try { S.lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   }
-  function resetPayBtn() {
-    const btn = $('#payBtn');
-    btn.disabled = false;
-    btn.classList.remove('is-loading', 'is-done');
-    btn.textContent = '4,900원 결제하고 바로 열기';
-  }
+  function resetPayBtn() {}
   function selectMethod(m) {
     S.method = m;
     $$('.method').forEach(function (b) {
@@ -2778,14 +2770,14 @@ const HOUR_SLOTS = [
     }, 1400);
   }
   function tryCode() {
-    const v = ($('#codeInput').value || '').trim().toUpperCase();
+    const v = ($('#codeInput').value || '').trim();
     const msg = $('#codeMsg');
-    if (v === 'FREE') {
-      msg.textContent = '체험 코드 확인 완료!';
+    if (v === '081324') {
+      msg.textContent = '코드 확인 완료! 전체 풀이를 여는 중…';
       msg.classList.remove('is-error');
-      unlockAll('체험 코드 확인 · 전체 풀이가 열렸어요');
+      unlockAll('결제가 확인되었어요 · 전체 풀이가 열렸습니다');
     } else {
-      msg.textContent = '코드가 맞지 않아요. 프로토타입 체험 코드는 FREE예요.';
+      msg.textContent = '해제 코드가 맞지 않아요. 송금 후 안내받으신 코드를 확인해 주세요.';
       msg.classList.add('is-error');
       const row = $('#codeRow');
       row.classList.remove('shake');
@@ -2978,7 +2970,12 @@ const HOUR_SLOTS = [
     });
     $('#sheetClose').addEventListener('click', function () { closePay(); });
     $('#payBackdrop').addEventListener('click', function (e) { if (e.target === $('#payBackdrop')) closePay(); });
-    $('#payBtn').addEventListener('click', simulatePayment);
+    const pb = $('#payBtn');
+    if (pb) pb.addEventListener('click', simulatePayment);
+    const cb = $('#codeBtn');
+    if (cb) cb.addEventListener('click', tryCode);
+    const ci = $('#codeInput');
+    if (ci) ci.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); tryCode(); } });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !$('#payBackdrop').hidden) closePay();
     });
